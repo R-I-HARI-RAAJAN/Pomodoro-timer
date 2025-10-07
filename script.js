@@ -24,36 +24,33 @@ let isPaused = true;
 function formatTime(totalSeconds) {
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
-    return ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')};
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-// Function to update the time display (UX Improvement: Update document title)
+// Function to update the time display
 function updateDisplay() {
-    const timeString = formatTime(timeRemaining);
-    timeDisplay.textContent = timeString;
-    document.title = (${timeString}) - ${currentMode.toUpperCase()} | Pomodoro;
+    timeDisplay.textContent = formatTime(timeRemaining);
 }
 
 // Function to handle the countdown
 function countdown() {
-    if (!isPaused) {
-        timeRemaining--;
-        updateDisplay();
-    }
-
     if (timeRemaining <= 0) {
         clearInterval(timerInterval);
-        timerInterval = null; // Important: reset interval handle
-        alert(${currentMode.charAt(0).toUpperCase() + currentMode.slice(1)} finished!);
+        alert(`${currentMode.charAt(0).toUpperCase() + currentMode.slice(1)} finished!`);
         isPaused = true;
+        
+        // Auto-switch mode (optional: you might want to switch to a break after focus)
+        // For simplicity, this example just stops.
         
         // Show/hide buttons
         startBtn.style.display = 'block';
         pauseBtn.style.display = 'none';
-        
-        // Optional: Implement simple auto-switch here
-        // switchMode(currentMode === 'focus' ? 'short' : 'focus');
         return;
+    }
+    
+    if (!isPaused) {
+        timeRemaining--;
+        updateDisplay();
     }
 }
 
@@ -77,11 +74,7 @@ function switchMode(newMode) {
 
     // Update active button style
     modeButtons.forEach(btn => btn.classList.remove('active'));
-    // Ensure the new mode button exists before trying to add the class
-    const newActiveBtn = document.getElementById(${newMode}-btn);
-    if(newActiveBtn) {
-        newActiveBtn.classList.add('active');
-    }
+    document.getElementById(`${newMode}-btn`).classList.add('active');
 }
 
 // Event Listeners for control buttons
@@ -91,7 +84,6 @@ startBtn.addEventListener('click', () => {
         startBtn.style.display = 'none';
         pauseBtn.style.display = 'block';
         
-        // Start the interval only if it's currently null/cleared
         if (!timerInterval) {
             timerInterval = setInterval(countdown, 1000);
         }
@@ -102,10 +94,8 @@ pauseBtn.addEventListener('click', () => {
     isPaused = true;
     startBtn.style.display = 'block';
     pauseBtn.style.display = 'none';
-    
-    // CORRECTION: Clear the interval on pause for better performance
-    clearInterval(timerInterval);
-    timerInterval = null; 
+    // The setInterval continues to run, but the countdown logic is paused by 'isPaused' flag.
+    // An alternative is to clearInterval(timerInterval) here, but keeping it running allows easy resume.
 });
 
 resetBtn.addEventListener('click', () => {
